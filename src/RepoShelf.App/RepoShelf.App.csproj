@@ -1,0 +1,36 @@
+<!-- SPDX-FileCopyrightText: 2026 RepoShelf contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <AssemblyName>RepoShelf</AssemblyName>
+    <RootNamespace>RepoShelf.App</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\RepoShelf.ico</ApplicationIcon>
+    <!-- The Fluent theme (ThemeMode) is still marked experimental in WPF. -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- One program file with everything in it: nothing else to install. -->
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    <DebugType>none</DebugType>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Markdig" Version="1.8.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\RepoShelf.Core\RepoShelf.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- WithCulture=false: "Strings.en.json" is one embedded file, not an English satellite assembly. -->
+    <EmbeddedResource Include="Localization\Strings.*.json" WithCulture="false" LogicalName="RepoShelf.App.Localization.%(Filename)%(Extension)" />
+    <Resource Include="Assets\RepoShelf.png" />
+    <None Remove="Assets\RepoShelf.ico" />
+    <Resource Include="Assets\RepoShelf.ico" />
+  </ItemGroup>
+</Project>

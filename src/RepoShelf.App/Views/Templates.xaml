@@ -1,0 +1,595 @@
+<!-- SPDX-FileCopyrightText: 2026 RepoShelf contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- The pages. Each view model type has its template here; there is no code behind them. -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:l="clr-namespace:RepoShelf.App.Localization"
+                    xmlns:app="clr-namespace:RepoShelf.App"
+                    xmlns:vm="clr-namespace:RepoShelf.App.ViewModels"
+                    xmlns:md="clr-namespace:RepoShelf.App.Markdown">
+
+  <app:EqualsConverter x:Key="EqualsConv" />
+  <app:VisibleWhenConverter x:Key="VisibleWhen" />
+  <app:VisibleWhenConverter x:Key="HiddenWhen" Invert="True" />
+
+  <!-- App icon: the image, or a colored circle with the first letter. -->
+  <DataTemplate x:Key="AppIcon">
+    <Grid Width="{DynamicResource RsIconSize}" Height="{DynamicResource RsIconSize}">
+      <Border CornerRadius="16" Background="{Binding LetterBrush}" Visibility="{Binding HasIcon, Converter={StaticResource HiddenWhen}}">
+        <TextBlock Text="{Binding Letter}" FontSize="{DynamicResource RsIconLetterSize}" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Border>
+      <Image Source="{Binding Icon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"
+             Visibility="{Binding HasIcon, Converter={StaticResource VisibleWhen}}" />
+    </Grid>
+  </DataTemplate>
+
+  <!-- A tile on the home page. -->
+  <DataTemplate x:Key="Tile" DataType="{x:Type vm:AppTileViewModel}">
+    <Button Style="{StaticResource TileButton}" Command="{Binding OpenCommand}" Width="{DynamicResource RsTileWidth}" Margin="0,0,16,16" AutomationProperties.Name="{Binding Name}">
+      <DockPanel>
+        <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource AppIcon}" Margin="0,0,16,0" VerticalAlignment="Top" Focusable="False" />
+        <StackPanel>
+          <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="{DynamicResource RsHeadingWeight}" TextWrapping="Wrap" />
+          <TextBlock Style="{StaticResource Subtle}" Text="{Binding Summary}" Margin="0,4,0,0" MaxHeight="68" TextTrimming="WordEllipsis" />
+          <TextBlock Text="{Binding Status}" FontSize="15" FontWeight="SemiBold" Margin="0,6,0,0" TextWrapping="Wrap"
+                     Visibility="{Binding Status, Converter={StaticResource VisibleWhen}}">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource RsSuccessBrush}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource RsAccentBrush}" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding HasCriticalWarning}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource RsCriticalBrush}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+        </StackPanel>
+      </DockPanel>
+    </Button>
+  </DataTemplate>
+
+  <ItemsPanelTemplate x:Key="WrapTiles">
+    <WrapPanel />
+  </ItemsPanelTemplate>
+
+  <!-- A one-of-several choice shown as big option boxes (easier than a drop-down list). -->
+  <Style x:Key="ChoiceList" TargetType="ListBox">
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <WrapPanel />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="ItemContainerStyle">
+      <Setter.Value>
+        <Style TargetType="ListBoxItem">
+          <Setter Property="Cursor" Value="Hand" />
+          <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="ListBoxItem">
+                <Border x:Name="Box" Margin="0,0,10,10" Padding="16,10" MinHeight="48" CornerRadius="8" BorderThickness="2"
+                        BorderBrush="{DynamicResource RsBorderBrush}" Background="{DynamicResource RsCardBrush}">
+                  <StackPanel Orientation="Horizontal">
+                    <TextBlock x:Name="Mark" Style="{StaticResource Glyph}" Text="&#xECCA;" FontSize="20" Margin="0,0,10,0" />
+                    <TextBlock Text="{Binding Label}" FontSize="17" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsSelected" Value="True">
+                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource RsAccentBrush}" />
+                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource RsSelectedNavBrush}" />
+                    <Setter TargetName="Mark" Property="Text" Value="&#xECCB;" />
+                  </Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource RsTextBrush}" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="BigCheck" TargetType="CheckBox">
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="Margin" Value="0,0,0,14" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <Style x:Key="BigTextBox" TargetType="TextBox">
+    <Setter Property="FontSize" Value="19" />
+    <Setter Property="MinHeight" Value="52" />
+    <Setter Property="Padding" Value="12,8" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+
+  <!-- ===== Home: apps ===== -->
+  <DataTemplate DataType="{x:Type vm:DiscoverViewModel}">
+    <StackPanel>
+      <TextBlock Style="{StaticResource PageTitle}" Text="{l:T Discover_Title}" />
+      <DockPanel Margin="0,0,0,18">
+        <ComboBox DockPanel.Dock="Right" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberPath="Label"
+                  FontSize="17" MinHeight="52" MinWidth="230" Margin="12,0,0,0" VerticalContentAlignment="Center"
+                  AutomationProperties.Name="{l:T Discover_AllCategories}" />
+        <Grid>
+          <TextBox x:Name="Search" Style="{StaticResource BigTextBox}" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged, Delay=150}" Padding="48,8,12,8"
+                   AutomationProperties.Name="{l:T Discover_SearchHint}" />
+          <TextBlock Style="{StaticResource Glyph}" Text="&#xE721;" FontSize="20" Margin="16,0,0,0" HorizontalAlignment="Left" IsHitTestVisible="False"
+                     Foreground="{DynamicResource RsSubtleTextBrush}" />
+          <TextBlock Text="{l:T Discover_SearchHint}" FontSize="19" Margin="50,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                     Foreground="{DynamicResource RsSubtleTextBrush}"
+                     Visibility="{Binding Text, ElementName=Search, Converter={StaticResource HiddenWhen}}" />
+        </Grid>
+      </DockPanel>
+      <ItemsControl ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource Tile}" ItemsPanel="{StaticResource WrapTiles}" Focusable="False" />
+      <TextBlock Style="{StaticResource Body}" Text="{l:T Discover_NoResults}" Margin="0,8,0,16" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}" />
+      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding AddRepoCommand}" Margin="0,16,0,0">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" Margin="0,0,10,0" />
+          <TextBlock Text="{l:T Discover_AddRepo}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ===== App page ===== -->
+  <DataTemplate DataType="{x:Type vm:DetailsViewModel}">
+    <StackPanel>
+      <DockPanel Margin="0,4,0,18">
+        <Grid DockPanel.Dock="Left" Width="{DynamicResource RsDetailsIconSize}" Height="{DynamicResource RsDetailsIconSize}" Margin="0,0,22,0" VerticalAlignment="Top">
+          <Border CornerRadius="22" Background="{DynamicResource RsAccentBrush}" Visibility="{Binding HasIcon, Converter={StaticResource HiddenWhen}}">
+            <TextBlock Text="{Binding Letter}" FontSize="{DynamicResource RsDetailsLetterSize}" FontWeight="Bold" Foreground="{DynamicResource RsOnAccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <Image Source="{Binding Icon}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" Visibility="{Binding HasIcon, Converter={StaticResource VisibleWhen}}" />
+        </Grid>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource PageTitle}" Text="{Binding Name}" Margin="0,0,0,4" FontSize="34" />
+          <TextBlock Style="{StaticResource Subtle}" Text="{Binding Developer}" FontSize="17" />
+          <TextBlock Style="{StaticResource Subtle}" Text="{Binding NotInCatalogNote}" Foreground="{DynamicResource RsCautionBrush}" Margin="0,6,0,0"
+                     Visibility="{Binding IsOwnSource, Converter={StaticResource VisibleWhen}}" />
+        </StackPanel>
+      </DockPanel>
+
+      <!-- The one big button -->
+      <Border Style="{StaticResource Card}" Padding="24">
+        <StackPanel>
+          <WrapPanel>
+            <Button Style="{StaticResource BigButton}" Command="{Binding PrimaryCommand}" Margin="0,0,14,8" AutomationProperties.Name="{Binding PrimaryText}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Glyph}" Text="{Binding PrimaryGlyph}" FontSize="24" Margin="0,0,14,0" />
+                <TextBlock Text="{Binding PrimaryText}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenCommand}" MinHeight="60" Visibility="{Binding ShowSecondaryOpen, Converter={StaticResource VisibleWhen}}">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A7;" Margin="0,0,10,0" />
+                <TextBlock Text="{l:T Details_Open}" FontSize="19" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+          <StackPanel Margin="0,8,0,0" Visibility="{Binding Operation.IsRunning, Converter={StaticResource VisibleWhen}}">
+            <ProgressBar Height="16" Minimum="0" Maximum="100" Value="{Binding Operation.Percent, Mode=OneWay}" IsIndeterminate="{Binding Operation.IsIndeterminate, Mode=OneWay}" />
+            <TextBlock Style="{StaticResource Body}" Text="{Binding Operation.Text}" Margin="0,8,0,0" FontSize="19" />
+          </StackPanel>
+          <Border Margin="0,10,0,0" Padding="14,10" CornerRadius="8" Visibility="{Binding Operation.HasResult, Converter={StaticResource VisibleWhen}}">
+            <Border.Style>
+              <Style TargetType="Border">
+                <Setter Property="Background" Value="Transparent" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding Operation.ResultIsError}" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource RsCriticalBackBrush}" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Border.Style>
+            <TextBlock Text="{Binding Operation.Result}" FontSize="19" TextWrapping="Wrap">
+              <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                  <Setter Property="Foreground" Value="{DynamicResource RsSuccessBrush}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding Operation.ResultIsError}" Value="True">
+                      <Setter Property="Foreground" Value="{DynamicResource RsCriticalBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </TextBlock.Style>
+            </TextBlock>
+          </Border>
+          <TextBlock Style="{StaticResource Subtle}" Text="{Binding Note}" Margin="0,10,0,0" FontSize="16" Visibility="{Binding Note, Converter={StaticResource VisibleWhen}}" />
+        </StackPanel>
+      </Border>
+
+      <!-- Short description -->
+      <TextBlock Style="{StaticResource Body}" Text="{Binding Summary}" FontSize="20" LineHeight="30" Margin="4,4,0,16"
+                 Visibility="{Binding HasSummary, Converter={StaticResource VisibleWhen}}" />
+
+      <!-- Warnings -->
+      <ItemsControl ItemsSource="{Binding Warnings}" Focusable="False" Visibility="{Binding HasWarnings, Converter={StaticResource VisibleWhen}}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:WarningRow}">
+            <Border CornerRadius="8" Padding="14,10" Margin="0,0,0,10" BorderThickness="2">
+              <Border.Style>
+                <Style TargetType="Border">
+                  <Setter Property="Background" Value="{DynamicResource RsNavBrush}" />
+                  <Setter Property="BorderBrush" Value="{DynamicResource RsBorderBrush}" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsWarning}" Value="True">
+                      <Setter Property="Background" Value="{DynamicResource RsCautionBackBrush}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource RsCautionBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsCritical}" Value="True">
+                      <Setter Property="Background" Value="{DynamicResource RsCriticalBackBrush}" />
+                      <Setter Property="BorderBrush" Value="{DynamicResource RsCriticalBrush}" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </Border.Style>
+              <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Glyph}" Text="&#xE7BA;" FontSize="22" Margin="0,0,12,0" VerticalAlignment="Top" />
+                <TextBlock Style="{StaticResource Body}" Text="{Binding Text}" />
+              </DockPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Everything else -->
+      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding ToggleDetailsCommand}" MinHeight="54" Margin="0,4,0,16">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Text="{Binding DetailsToggleText}" FontSize="19" />
+          <TextBlock Style="{StaticResource Glyph}" Text="{Binding DetailsToggleGlyph}" Margin="12,2,0,0" />
+        </StackPanel>
+      </Button>
+      <StackPanel Visibility="{Binding ShowDetails, Converter={StaticResource VisibleWhen}}">
+        <Border Style="{StaticResource Card}">
+          <ItemsControl ItemsSource="{Binding Info}" Focusable="False" Grid.IsSharedSizeScope="True">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate DataType="{x:Type vm:InfoRow}">
+                <Grid Margin="0,0,0,8">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" SharedSizeGroup="Label" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <TextBlock Style="{StaticResource Subtle}" Text="{Binding Label}" Margin="0,0,24,0" FontSize="16" />
+                  <TextBlock Grid.Column="1" Style="{StaticResource Body}" Text="{Binding Value}" FontSize="16" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Border>
+        <WrapPanel Margin="0,0,0,8">
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenGitHubCommand}" Content="{l:T Details_OpenGitHub}" />
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenFolderCommand}" Content="{l:T Details_OpenFolder}" Visibility="{Binding IsInstalled, Converter={StaticResource VisibleWhen}}" />
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding FavoriteCommand}" Content="{Binding FavoriteText}" />
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding MonitorCommand}" Content="{Binding MonitorText}" Visibility="{Binding IsTracked, Converter={StaticResource VisibleWhen}}" />
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding FollowCommand}" Content="{l:T Details_FollowOnly}" Visibility="{Binding CanFollow, Converter={StaticResource VisibleWhen}}" />
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding SkipCommand}" Content="{l:T Details_SkipRelease}" />
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding RemoveFromListCommand}" Content="{l:T Details_RemoveFromList}" />
+          <Button Style="{StaticResource SecondaryButton}" Command="{Binding UninstallCommand}" Content="{l:T Details_Uninstall}"
+                  Foreground="{DynamicResource RsCriticalBrush}" Visibility="{Binding IsInstalled, Converter={StaticResource VisibleWhen}}" />
+        </WrapPanel>
+        <StackPanel Visibility="{Binding HasOtherFiles, Converter={StaticResource VisibleWhen}}">
+          <TextBlock Style="{StaticResource Heading}" Text="{l:T Details_ChooseFile}" />
+          <WrapPanel>
+            <ComboBox ItemsSource="{Binding Files}" SelectedItem="{Binding SelectedFile}" DisplayMemberPath="Label" FontSize="16" MinHeight="48" MinWidth="360" Margin="0,0,12,10" />
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding InstallSelectedCommand}" Content="{l:T Details_InstallThisFile}" />
+          </WrapPanel>
+        </StackPanel>
+        <StackPanel Visibility="{Binding HasReleaseNotes, Converter={StaticResource VisibleWhen}}">
+          <TextBlock Style="{StaticResource Heading}" Text="{l:T Details_ReleaseNotes}" />
+          <Border Style="{StaticResource Card}">
+            <md:MarkdownView Markdown="{Binding ReleaseNotes}" Owner="{Binding Owner}" Repository="{Binding Repository}" LoadImages="{Binding LoadImagesAutomatically}" FontSize="16" />
+          </Border>
+        </StackPanel>
+        <TextBlock Style="{StaticResource Heading}" Text="{l:T Details_Readme}" />
+        <TextBlock Style="{StaticResource Subtle}" Text="{l:T Details_NoReadme}" Visibility="{Binding ReadmeMissing, Converter={StaticResource VisibleWhen}}" />
+        <Border Style="{StaticResource Card}" Visibility="{Binding HasReadme, Converter={StaticResource VisibleWhen}}">
+          <md:MarkdownView Markdown="{Binding Readme}" Owner="{Binding Owner}" Repository="{Binding Repository}" LoadImages="{Binding LoadImagesAutomatically}" FontSize="16" />
+        </Border>
+      </StackPanel>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ===== My apps ===== -->
+  <DataTemplate x:Key="AppRow" DataType="{x:Type vm:AppTileViewModel}">
+    <Button Style="{StaticResource TileButton}" Command="{Binding OpenCommand}" Margin="0,0,0,12" AutomationProperties.Name="{Binding Name}">
+      <DockPanel>
+        <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource AppIcon}" Margin="0,0,18,0" Focusable="False" />
+        <TextBlock DockPanel.Dock="Right" Style="{StaticResource Glyph}" Text="&#xE76C;" FontSize="20" Margin="12,0,0,0" />
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="{DynamicResource RsHeadingWeight}" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding Status}" FontSize="16" Margin="0,4,0,0" TextWrapping="Wrap">
+            <TextBlock.Style>
+              <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{DynamicResource RsSubtleTextBrush}" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding HasUpdate}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource RsAccentBrush}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                  </DataTrigger>
+                  <DataTrigger Binding="{Binding HasCriticalWarning}" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource RsCriticalBrush}" />
+                    <Setter Property="FontWeight" Value="SemiBold" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </TextBlock.Style>
+          </TextBlock>
+          <TextBlock Style="{StaticResource Subtle}" Text="{Binding LastChecked}" FontSize="14" Margin="0,2,0,0" />
+        </StackPanel>
+      </DockPanel>
+    </Button>
+  </DataTemplate>
+
+  <DataTemplate DataType="{x:Type vm:MyAppsViewModel}">
+    <StackPanel>
+      <TextBlock Style="{StaticResource PageTitle}" Text="{l:T MyApps_Title}" />
+      <TextBlock Style="{StaticResource Body}" Text="{l:T MyApps_Empty}" Margin="0,0,0,16" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}" />
+      <TextBlock Style="{StaticResource Heading}" Text="{l:T MyApps_Installed}" Margin="0,0,0,10" Visibility="{Binding HasInstalled, Converter={StaticResource VisibleWhen}}" />
+      <ItemsControl ItemsSource="{Binding Installed}" ItemTemplate="{StaticResource AppRow}" Focusable="False" />
+      <TextBlock Style="{StaticResource Heading}" Text="{l:T MyApps_Followed}" Visibility="{Binding HasOthers, Converter={StaticResource VisibleWhen}}" />
+      <ItemsControl ItemsSource="{Binding Others}" ItemTemplate="{StaticResource AppRow}" Focusable="False" />
+      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding AddRepoCommand}" Margin="0,16,0,0">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" Margin="0,0,10,0" />
+          <TextBlock Text="{l:T Discover_AddRepo}" />
+        </StackPanel>
+      </Button>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ===== Updates ===== -->
+  <DataTemplate DataType="{x:Type vm:UpdatesViewModel}">
+    <StackPanel>
+      <TextBlock Style="{StaticResource PageTitle}" Text="{l:T Updates_Title}" />
+      <TextBlock Style="{StaticResource Body}" Text="{Binding Status}" Margin="0,0,0,16" FontSize="19" />
+      <WrapPanel Margin="0,0,0,12">
+        <Button Style="{StaticResource BigButton}" Command="{Binding UpdateAllCommand}" Margin="0,0,14,10" Visibility="{Binding IsEmpty, Converter={StaticResource HiddenWhen}}">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource Glyph}" Text="&#xE895;" FontSize="24" Margin="0,0,14,0" />
+            <TextBlock Text="{l:T Updates_UpdateAll}" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckCommand}" MinHeight="60">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" Margin="0,0,10,0" />
+            <TextBlock Text="{l:T Updates_CheckNow}" FontSize="19" />
+          </StackPanel>
+        </Button>
+      </WrapPanel>
+      <ProgressBar Height="10" IsIndeterminate="True" Margin="0,0,0,16" Visibility="{Binding IsChecking, Converter={StaticResource VisibleWhen}}" />
+      <ItemsControl ItemsSource="{Binding Items}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:AppTileViewModel}">
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <DockPanel>
+                  <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource AppIcon}" Margin="0,0,18,0" Focusable="False" />
+                  <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" MinHeight="54" VerticalAlignment="Center" Margin="12,0,0,0"
+                          Command="{Binding DataContext.UpdateOneCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Style="{StaticResource Glyph}" Text="&#xE895;" Margin="0,0,10,0" />
+                      <TextBlock Text="{l:T Details_Update}" FontSize="18" />
+                    </StackPanel>
+                  </Button>
+                  <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="20" FontWeight="{DynamicResource RsHeadingWeight}" TextWrapping="Wrap" />
+                    <TextBlock Style="{StaticResource Body}" Text="{Binding VersionChange}" FontSize="16" Margin="0,4,0,0" />
+                  </StackPanel>
+                </DockPanel>
+                <StackPanel Margin="0,12,0,0" Visibility="{Binding Operation.IsRunning, Converter={StaticResource VisibleWhen}}">
+                  <ProgressBar Height="12" Minimum="0" Maximum="100" Value="{Binding Operation.Percent, Mode=OneWay}" IsIndeterminate="{Binding Operation.IsIndeterminate, Mode=OneWay}" />
+                  <TextBlock Style="{StaticResource Body}" Text="{Binding Operation.Text}" Margin="0,6,0,0" />
+                </StackPanel>
+                <TextBlock Style="{StaticResource Body}" Text="{Binding Operation.Result}" Margin="0,8,0,0" Visibility="{Binding Operation.HasResult, Converter={StaticResource VisibleWhen}}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <StackPanel Orientation="Horizontal" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}" Margin="0,8,0,0">
+        <TextBlock Style="{StaticResource Glyph}" Text="&#xE930;" FontSize="34" Foreground="{DynamicResource RsSuccessBrush}" Margin="0,0,14,0" />
+        <TextBlock Style="{StaticResource Body}" Text="{l:T Updates_None}" FontSize="22" VerticalAlignment="Center" />
+      </StackPanel>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ===== Add a repository ===== -->
+  <DataTemplate DataType="{x:Type vm:AddRepoViewModel}">
+    <StackPanel>
+      <TextBlock Style="{StaticResource PageTitle}" Text="{l:T AddRepo_Title}" />
+      <TextBlock Style="{StaticResource Body}" Text="{l:T AddRepo_Hint}" Margin="0,0,0,12" />
+      <DockPanel Margin="0,0,0,14">
+        <Button DockPanel.Dock="Right" Style="{StaticResource BigButton}" MinWidth="160" Command="{Binding CheckCommand}" Content="{l:T AddRepo_Check}" Margin="12,0,0,0" IsDefault="True" />
+        <TextBox Style="{StaticResource BigTextBox}" Text="{Binding Input, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{l:T AddRepo_Hint}" />
+      </DockPanel>
+      <ProgressBar Height="10" IsIndeterminate="True" Margin="0,0,0,12" Visibility="{Binding IsChecking, Converter={StaticResource VisibleWhen}}" />
+      <TextBlock Text="{Binding Message}" FontSize="18" TextWrapping="Wrap" Margin="0,0,0,14" Visibility="{Binding HasMessage, Converter={StaticResource VisibleWhen}}">
+        <TextBlock.Style>
+          <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource RsCautionBrush}" />
+            <Style.Triggers>
+              <DataTrigger Binding="{Binding MessageIsError}" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource RsCriticalBrush}" />
+              </DataTrigger>
+            </Style.Triggers>
+          </Style>
+        </TextBlock.Style>
+      </TextBlock>
+      <Border Style="{StaticResource Card}" Visibility="{Binding HasFound, Converter={StaticResource VisibleWhen}}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="{Binding FoundTitle}" Margin="0,0,0,6" />
+          <TextBlock Style="{StaticResource Body}" Text="{Binding FoundDescription}" Margin="0,0,0,16" />
+          <Button Style="{StaticResource BigButton}" HorizontalAlignment="Left" Command="{Binding OpenCommand}" Content="{l:T AddRepo_Open}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ===== History ===== -->
+  <DataTemplate DataType="{x:Type vm:HistoryViewModel}">
+    <StackPanel>
+      <TextBlock Style="{StaticResource PageTitle}" Text="{l:T History_Title}" />
+      <DockPanel Margin="0,0,0,16">
+        <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Command="{Binding ClearCommand}" Content="{l:T History_Clear}" Margin="12,0,0,0" />
+        <TextBox Style="{StaticResource BigTextBox}" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged, Delay=200}" AutomationProperties.Name="{l:T History_Search}" />
+      </DockPanel>
+      <TextBlock Style="{StaticResource Body}" Text="{l:T History_Empty}" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}" />
+      <ItemsControl ItemsSource="{Binding Rows}" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type vm:HistoryRow}">
+            <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,0,0,8">
+              <StackPanel>
+                <DockPanel>
+                  <TextBlock DockPanel.Dock="Right" Style="{StaticResource Subtle}" Text="{Binding When}" />
+                  <TextBlock FontSize="18" FontWeight="{DynamicResource RsHeadingWeight}" TextWrapping="Wrap">
+                    <Run Text="{Binding App, Mode=OneWay}" /><Run Text=" – " /><Run Text="{Binding What, Mode=OneWay}" />
+                  </TextBlock>
+                </DockPanel>
+                <TextBlock Style="{StaticResource Body}" Text="{Binding Versions}" FontSize="16" Visibility="{Binding Versions, Converter={StaticResource VisibleWhen}}" />
+                <TextBlock Style="{StaticResource Subtle}" Text="{Binding Detail}" Visibility="{Binding Detail, Converter={StaticResource VisibleWhen}}" />
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ===== Settings ===== -->
+  <DataTemplate DataType="{x:Type vm:SettingsViewModel}">
+    <StackPanel>
+      <TextBlock Style="{StaticResource PageTitle}" Text="{l:T Settings_Title}" />
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="{l:T Settings_Appearance}" Margin="0,0,0,12" />
+          <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_TextSize}" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <DockPanel Margin="0,0,0,8">
+            <Button DockPanel.Dock="Left" Style="{StaticResource SecondaryButton}" Command="{Binding SmallerCommand}" MinWidth="64" AutomationProperties.Name="{l:T Settings_Smaller}">
+              <TextBlock Text="A−" FontSize="16" FontWeight="Bold" />
+            </Button>
+            <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" Command="{Binding LargerCommand}" MinWidth="64" Margin="10,0,0,10" AutomationProperties.Name="{l:T Settings_Larger}">
+              <TextBlock Text="A+" FontSize="24" FontWeight="Bold" />
+            </Button>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding TextScalePercent}" FontSize="19" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,10" MinWidth="64" />
+            <Slider Minimum="0.7" Maximum="2.5" TickFrequency="0.1" IsSnapToTickEnabled="True" TickPlacement="BottomRight" Value="{Binding TextScale, Delay=250}"
+                    VerticalAlignment="Center" Margin="4,0,4,10" AutomationProperties.Name="{l:T Settings_TextSize}" />
+          </DockPanel>
+          <Border Background="{DynamicResource RsNavBrush}" CornerRadius="8" Padding="14,10" Margin="0,0,0,18">
+            <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_TextSizePreview}" />
+          </Border>
+          <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_IconSize}" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding IconSizes}" SelectedItem="{Binding IconSize}" Margin="0,0,0,8" />
+          <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+            <Image Source="/Assets/RepoShelf.png" Width="{DynamicResource RsIconSize}" Height="{DynamicResource RsIconSize}" RenderOptions.BitmapScalingMode="HighQuality" />
+            <TextBlock Style="{StaticResource Glyph}" Text="&#xE80F;" FontSize="{DynamicResource RsNavIconSize}" Margin="18,0,0,0" />
+            <TextBlock Style="{StaticResource Subtle}" Text="{l:T Settings_IconSizePreview}" VerticalAlignment="Center" Margin="14,0,0,0" />
+          </StackPanel>
+          <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_TextWeight}" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding Weights}" SelectedItem="{Binding Weight}" Margin="0,0,0,14" />
+          <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_Theme}" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Margin="0,0,0,14" />
+          <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_Language}" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding LanguagesList}" SelectedItem="{Binding Language}" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="{l:T Settings_Updates}" Margin="0,0,0,12" />
+          <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_CheckInterval}" FontWeight="SemiBold" Margin="0,0,0,8" />
+          <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding Intervals}" SelectedItem="{Binding Interval}" Margin="0,0,0,8" />
+          <TextBlock Style="{StaticResource Subtle}" Text="{l:T Settings_IntervalNeedsInstall}" Margin="0,0,0,12" Visibility="{Binding IsNotInstalledCopy, Converter={StaticResource VisibleWhen}}" />
+          <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding Notifications}" Content="{l:T Settings_Notifications}" />
+          <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding AutoInstall}">
+            <TextBlock Text="{l:T Settings_AutoInstall}" TextWrapping="Wrap" />
+          </CheckBox>
+          <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding DesktopShortcuts}" Content="{l:T Settings_DesktopShortcuts}" />
+          <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding Prereleases}" Content="{l:T Settings_Prereleases}" />
+          <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding ReadmeImages}" Content="{l:T Settings_ReadmeImages}" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="RepoShelf Windows" Margin="0,0,0,6" />
+          <TextBlock Style="{StaticResource Body}" Text="{Binding Version}" Margin="0,0,0,12" />
+          <Button Style="{StaticResource BigButton}" HorizontalAlignment="Left" Command="{Binding InstallSelfCommand}" Content="{l:T Settings_InstallSelf}"
+                  Margin="0,0,0,14" Visibility="{Binding IsNotInstalledCopy, Converter={StaticResource VisibleWhen}}" />
+          <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding SelfUpdate}" Content="{l:T Settings_SelfUpdate}" Visibility="{Binding IsInstalledCopy, Converter={StaticResource VisibleWhen}}" />
+          <WrapPanel>
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckSelfUpdateCommand}" Content="{l:T Settings_CheckSelfUpdate}" />
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding ApplySelfUpdateCommand}" Content="{l:T Settings_ApplySelfUpdate}" Visibility="{Binding HasOffer, Converter={StaticResource VisibleWhen}}" />
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Body}" Text="{Binding SelfUpdateStatus}" Visibility="{Binding SelfUpdateStatus, Converter={StaticResource VisibleWhen}}" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="{l:T Settings_Data}" Margin="0,0,0,12" />
+          <WrapPanel>
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding HistoryCommand}" Content="{l:T Settings_History}" />
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding ExportCommand}" Content="{l:T Settings_Export}" />
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding ImportCommand}" Content="{l:T Settings_Import}" />
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenDataFolderCommand}" Content="{l:T Settings_OpenDataFolder}" />
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Body}" Text="{Binding CatalogInfo}" Margin="0,8,0,8" />
+          <WrapPanel>
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding RefreshCatalogCommand}" Content="{l:T Settings_RefreshCatalog}" />
+          </WrapPanel>
+          <TextBlock Style="{StaticResource Body}" Text="{Binding CatalogStatus}" Visibility="{Binding CatalogStatus, Converter={StaticResource VisibleWhen}}" />
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Heading}" Text="{l:T Settings_About}" Margin="0,0,0,8" />
+          <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_License}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </DataTemplate>
+
+  <!-- ===== Welcome (first start of a downloaded copy) ===== -->
+  <DataTemplate DataType="{x:Type vm:WelcomeViewModel}">
+    <StackPanel MaxWidth="760" HorizontalAlignment="Left">
+      <Image Source="/Assets/RepoShelf.png" Width="96" Height="96" HorizontalAlignment="Left" Margin="0,0,0,18" />
+      <TextBlock Style="{StaticResource PageTitle}" Text="{l:T Welcome_Title}" FontSize="34" />
+      <TextBlock Style="{StaticResource Body}" Text="{l:T Welcome_Text}" FontSize="20" LineHeight="30" Margin="0,0,0,20" />
+      <StackPanel Orientation="Horizontal" Margin="0,0,0,22">
+        <TextBlock Style="{StaticResource Body}" Text="{l:T Settings_TextSize}" VerticalAlignment="Center" Margin="0,0,14,10" />
+        <Button Style="{StaticResource SecondaryButton}" Command="{Binding SmallerCommand}" MinWidth="64" AutomationProperties.Name="{l:T Settings_Smaller}">
+          <TextBlock Text="A−" FontSize="16" FontWeight="Bold" />
+        </Button>
+        <Button Style="{StaticResource SecondaryButton}" Command="{Binding LargerCommand}" MinWidth="64" AutomationProperties.Name="{l:T Settings_Larger}">
+          <TextBlock Text="A+" FontSize="24" FontWeight="Bold" />
+        </Button>
+      </StackPanel>
+      <Button Style="{StaticResource BigButton}" HorizontalAlignment="Left" Command="{Binding InstallCommand}" Margin="0,0,0,12">
+        <StackPanel Orientation="Horizontal">
+          <TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" FontSize="24" Margin="0,0,14,0" />
+          <TextBlock Text="{l:T Welcome_Install}" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+      <TextBlock Style="{StaticResource Subtle}" Text="{l:T Welcome_InstallNote}" FontSize="16" Margin="0,0,0,14" />
+      <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding SelfUpdate}" Content="{l:T Settings_SelfUpdate}" />
+      <TextBlock Text="{Binding Error}" Foreground="{DynamicResource RsCriticalBrush}" FontSize="17" TextWrapping="Wrap" Margin="0,0,0,12"
+                 Visibility="{Binding HasError, Converter={StaticResource VisibleWhen}}" />
+      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding SkipCommand}" Content="{l:T Welcome_Portable}" />
+    </StackPanel>
+  </DataTemplate>
+</ResourceDictionary>

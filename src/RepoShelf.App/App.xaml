@@ -1,0 +1,198 @@
+<!-- SPDX-FileCopyrightText: 2026 RepoShelf contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Application x:Class="RepoShelf.App.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
+             ShutdownMode="OnExplicitShutdown">
+  <Application.Resources>
+    <ResourceDictionary>
+      <FontFamily x:Key="RsIconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+      <FontWeight x:Key="RsHeadingWeight">SemiBold</FontWeight>
+      <FontWeight x:Key="RsBodyWeight">Normal</FontWeight>
+      <!-- Icon sizes; Appearance.ApplyIconSize replaces them from the settings. -->
+      <sys:Double x:Key="RsIconSize">72</sys:Double>
+      <sys:Double x:Key="RsIconLetterSize">34</sys:Double>
+      <sys:Double x:Key="RsTileWidth">330</sys:Double>
+      <sys:Double x:Key="RsDetailsIconSize">104</sys:Double>
+      <sys:Double x:Key="RsDetailsLetterSize">48</sys:Double>
+      <sys:Double x:Key="RsNavIconSize">28</sys:Double>
+      <BooleanToVisibilityConverter x:Key="BoolToVis" />
+
+      <!-- Text -->
+      <Style x:Key="PageTitle" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontWeight" Value="{DynamicResource RsHeadingWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource RsTextBrush}" />
+        <Setter Property="Margin" Value="0,0,0,16" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+      <Style x:Key="Heading" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontWeight" Value="{DynamicResource RsHeadingWeight}" />
+        <Setter Property="Foreground" Value="{DynamicResource RsTextBrush}" />
+        <Setter Property="Margin" Value="0,18,0,8" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+      </Style>
+      <Style x:Key="Body" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="Foreground" Value="{DynamicResource RsTextBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="LineHeight" Value="25" />
+      </Style>
+      <Style x:Key="Subtle" TargetType="TextBlock" BasedOn="{StaticResource Body}">
+        <Setter Property="Foreground" Value="{DynamicResource RsSubtleTextBrush}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="LineHeight" Value="22" />
+      </Style>
+      <Style x:Key="Glyph" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource RsIconFont}" />
+        <Setter Property="FontWeight" Value="Normal" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+      </Style>
+
+      <!-- The big button: one per page, impossible to miss. -->
+      <Style x:Key="BigButton" TargetType="Button">
+        <Setter Property="FontSize" Value="21" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MinHeight" Value="60" />
+        <Setter Property="MinWidth" Value="260" />
+        <Setter Property="Padding" Value="28,10" />
+        <Setter Property="Foreground" Value="{DynamicResource RsOnAccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource RsAccentBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Grid>
+                <Border x:Name="Back" Background="{TemplateBinding Background}" CornerRadius="10" />
+                <Border x:Name="Focus" CornerRadius="12" Margin="-4" BorderThickness="3" BorderBrush="{DynamicResource RsTextBrush}" Visibility="Collapsed" />
+                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Back" Property="Background" Value="{DynamicResource RsAccentHoverBrush}" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="Back" Property="Opacity" Value="0.85" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="Focus" Property="Visibility" Value="Visible" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="Back" Property="Background" Value="{DynamicResource RsDisabledBrush}" />
+                  <Setter Property="Foreground" Value="{DynamicResource RsTextBrush}" />
+                  <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+      <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource BigButton}">
+        <Setter Property="Background" Value="{DynamicResource RsCriticalBrush}" />
+      </Style>
+
+      <!-- Secondary actions: outlined, still large. -->
+      <Style x:Key="SecondaryButton" TargetType="Button">
+        <Setter Property="FontSize" Value="17" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="Padding" Value="18,6" />
+        <Setter Property="Margin" Value="0,0,10,10" />
+        <Setter Property="Foreground" Value="{DynamicResource RsTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource RsCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource RsBorderBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Back" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="2" CornerRadius="8">
+                <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource RsAccentBrush}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource RsTextBrush}" />
+                  <Setter TargetName="Back" Property="BorderThickness" Value="3" />
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter TargetName="Back" Property="Opacity" Value="0.45" />
+                  <Setter Property="Cursor" Value="Arrow" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <!-- Left navigation: icon above a word, big targets. -->
+      <Style x:Key="NavButton" TargetType="RadioButton">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="Foreground" Value="{DynamicResource RsTextBrush}" />
+        <Setter Property="Margin" Value="8,4" />
+        <Setter Property="MinHeight" Value="74" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RadioButton">
+              <Border x:Name="Back" CornerRadius="10" Background="Transparent" BorderThickness="2" BorderBrush="Transparent" Padding="6,8">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="Back" Property="Background" Value="{DynamicResource RsSelectedNavBrush}" />
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource RsBorderBrush}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource RsTextBrush}" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <Style x:Key="Card" TargetType="Border">
+        <Setter Property="Background" Value="{DynamicResource RsCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource RsBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Margin" Value="0,0,0,14" />
+      </Style>
+
+      <!-- An app tile: the whole tile is one button. -->
+      <Style x:Key="TileButton" TargetType="Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource RsTextBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="Button">
+              <Border x:Name="Back" Background="{DynamicResource RsCardBrush}" BorderBrush="{DynamicResource RsBorderBrush}" BorderThickness="2" CornerRadius="14" Padding="16">
+                <ContentPresenter />
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource RsAccentBrush}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocused" Value="True">
+                  <Setter TargetName="Back" Property="BorderBrush" Value="{DynamicResource RsTextBrush}" />
+                  <Setter TargetName="Back" Property="BorderThickness" Value="3" />
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+    </ResourceDictionary>
+  </Application.Resources>
+</Application>

@@ -1,0 +1,9 @@
+# SPDX-FileCopyrightText: 2026 RepoShelf contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+* text=auto eol=lf
+*.ps1 text eol=crlf
+*.png binary
+*.ico binary
+*.sig binary
+# The built-in catalog is signed byte for byte.
+src/RepoShelf.Core/Resources/catalog/** -text

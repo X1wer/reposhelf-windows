@@ -1,0 +1,18 @@
+﻿<!-- SPDX-FileCopyrightText: 2026 RepoShelf contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>RepoShelf.Core</RootNamespace>
+    <AssemblyName>RepoShelf.Core</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="RepoShelf.Core.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Built-in catalog and the trusted public keys. -->
+    <EmbeddedResource Include="Resources\**\*" />
+  </ItemGroup>
+</Project>

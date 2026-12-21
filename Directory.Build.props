@@ -1,0 +1,22 @@
+<!-- SPDX-FileCopyrightText: 2026 RepoShelf contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<Project>
+  <PropertyGroup>
+    <!-- The single source of the app version (the release script and the self-update read it from here). -->
+    <Version>0.1.0</Version>
+    <Product>RepoShelf Windows</Product>
+    <Company>RepoShelf contributors</Company>
+    <Copyright>Copyright 2026 RepoShelf contributors. GPL-3.0-or-later.</Copyright>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <!-- Windows 10 2004 (19041) is the oldest supported version (MSIX deployment API, toast notifications). -->
+    <TargetFramework>net10.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <!-- Only the generated P/Invoke marshalling code (LibraryImport) needs this; hand-written code has no unsafe blocks. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

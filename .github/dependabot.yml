@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: 2026 RepoShelf contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Pinned GitHub Actions and NuGet packages. NuGet's vulnerability audit is on and fails the build (warnings are errors).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
