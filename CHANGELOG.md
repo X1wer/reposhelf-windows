@@ -6,6 +6,18 @@
 All notable changes to RepoShelf Windows are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.1.1] - 2026-12-22
+
+### Fixed
+
+- Screen readers now read the name of every button that shows an icon and a text, among them the big install button of
+  the welcome page, *Update all*, *Check now*, *Show details* and *Add repository*, and of the automatic installation check box.
+- The program file no longer contains the path of the folder it was built in.
+
+### Changed
+
+- The built-in catalog is the current one (serial 5, six apps), so the first start without internet shows it too.
+
 ## [0.1.0] - 2026-12-21
 
 First version.

@@ -135,7 +135,7 @@
       </DockPanel>
       <ItemsControl ItemsSource="{Binding Tiles}" ItemTemplate="{StaticResource Tile}" ItemsPanel="{StaticResource WrapTiles}" Focusable="False" />
       <TextBlock Style="{StaticResource Body}" Text="{l:T Discover_NoResults}" Margin="0,8,0,16" Visibility="{Binding IsEmpty, Converter={StaticResource VisibleWhen}}" />
-      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding AddRepoCommand}" Margin="0,16,0,0">
+      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding AddRepoCommand}" Margin="0,16,0,0" AutomationProperties.Name="{l:T Discover_AddRepo}">
         <StackPanel Orientation="Horizontal">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" Margin="0,0,10,0" />
           <TextBlock Text="{l:T Discover_AddRepo}" />
@@ -172,7 +172,7 @@
                 <TextBlock Text="{Binding PrimaryText}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
-            <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenCommand}" MinHeight="60" Visibility="{Binding ShowSecondaryOpen, Converter={StaticResource VisibleWhen}}">
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding OpenCommand}" MinHeight="60" Visibility="{Binding ShowSecondaryOpen, Converter={StaticResource VisibleWhen}}" AutomationProperties.Name="{l:T Details_Open}">
               <StackPanel Orientation="Horizontal">
                 <TextBlock Style="{StaticResource Glyph}" Text="&#xE8A7;" Margin="0,0,10,0" />
                 <TextBlock Text="{l:T Details_Open}" FontSize="19" />
@@ -246,7 +246,7 @@
       </ItemsControl>
 
       <!-- Everything else -->
-      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding ToggleDetailsCommand}" MinHeight="54" Margin="0,4,0,16">
+      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding ToggleDetailsCommand}" MinHeight="54" Margin="0,4,0,16" AutomationProperties.Name="{Binding DetailsToggleText}">
         <StackPanel Orientation="Horizontal">
           <TextBlock Text="{Binding DetailsToggleText}" FontSize="19" />
           <TextBlock Style="{StaticResource Glyph}" Text="{Binding DetailsToggleGlyph}" Margin="12,2,0,0" />
@@ -341,7 +341,7 @@
       <ItemsControl ItemsSource="{Binding Installed}" ItemTemplate="{StaticResource AppRow}" Focusable="False" />
       <TextBlock Style="{StaticResource Heading}" Text="{l:T MyApps_Followed}" Visibility="{Binding HasOthers, Converter={StaticResource VisibleWhen}}" />
       <ItemsControl ItemsSource="{Binding Others}" ItemTemplate="{StaticResource AppRow}" Focusable="False" />
-      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding AddRepoCommand}" Margin="0,16,0,0">
+      <Button Style="{StaticResource SecondaryButton}" HorizontalAlignment="Left" Command="{Binding AddRepoCommand}" Margin="0,16,0,0" AutomationProperties.Name="{l:T Discover_AddRepo}">
         <StackPanel Orientation="Horizontal">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE710;" Margin="0,0,10,0" />
           <TextBlock Text="{l:T Discover_AddRepo}" />
@@ -356,13 +356,13 @@
       <TextBlock Style="{StaticResource PageTitle}" Text="{l:T Updates_Title}" />
       <TextBlock Style="{StaticResource Body}" Text="{Binding Status}" Margin="0,0,0,16" FontSize="19" />
       <WrapPanel Margin="0,0,0,12">
-        <Button Style="{StaticResource BigButton}" Command="{Binding UpdateAllCommand}" Margin="0,0,14,10" Visibility="{Binding IsEmpty, Converter={StaticResource HiddenWhen}}">
+        <Button Style="{StaticResource BigButton}" Command="{Binding UpdateAllCommand}" Margin="0,0,14,10" Visibility="{Binding IsEmpty, Converter={StaticResource HiddenWhen}}" AutomationProperties.Name="{l:T Updates_UpdateAll}">
           <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource Glyph}" Text="&#xE895;" FontSize="24" Margin="0,0,14,0" />
             <TextBlock Text="{l:T Updates_UpdateAll}" VerticalAlignment="Center" />
           </StackPanel>
         </Button>
-        <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckCommand}" MinHeight="60">
+        <Button Style="{StaticResource SecondaryButton}" Command="{Binding CheckCommand}" MinHeight="60" AutomationProperties.Name="{l:T Updates_CheckNow}">
           <StackPanel Orientation="Horizontal">
             <TextBlock Style="{StaticResource Glyph}" Text="&#xE72C;" Margin="0,0,10,0" />
             <TextBlock Text="{l:T Updates_CheckNow}" FontSize="19" />
@@ -378,7 +378,8 @@
                 <DockPanel>
                   <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource AppIcon}" Margin="0,0,18,0" Focusable="False" />
                   <Button DockPanel.Dock="Right" Style="{StaticResource SecondaryButton}" MinHeight="54" VerticalAlignment="Center" Margin="12,0,0,0"
-                          Command="{Binding DataContext.UpdateOneCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}">
+                          Command="{Binding DataContext.UpdateOneCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" CommandParameter="{Binding}"
+                          AutomationProperties.Name="{l:T Details_Update}" AutomationProperties.HelpText="{Binding Name}">
                     <StackPanel Orientation="Horizontal">
                       <TextBlock Style="{StaticResource Glyph}" Text="&#xE895;" Margin="0,0,10,0" />
                       <TextBlock Text="{l:T Details_Update}" FontSize="18" />
@@ -514,7 +515,7 @@
           <ListBox Style="{StaticResource ChoiceList}" ItemsSource="{Binding Intervals}" SelectedItem="{Binding Interval}" Margin="0,0,0,8" />
           <TextBlock Style="{StaticResource Subtle}" Text="{l:T Settings_IntervalNeedsInstall}" Margin="0,0,0,12" Visibility="{Binding IsNotInstalledCopy, Converter={StaticResource VisibleWhen}}" />
           <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding Notifications}" Content="{l:T Settings_Notifications}" />
-          <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding AutoInstall}">
+          <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding AutoInstall}" AutomationProperties.Name="{l:T Settings_AutoInstall}">
             <TextBlock Text="{l:T Settings_AutoInstall}" TextWrapping="Wrap" />
           </CheckBox>
           <CheckBox Style="{StaticResource BigCheck}" IsChecked="{Binding DesktopShortcuts}" Content="{l:T Settings_DesktopShortcuts}" />
@@ -579,7 +580,7 @@
           <TextBlock Text="A+" FontSize="24" FontWeight="Bold" />
         </Button>
       </StackPanel>
-      <Button Style="{StaticResource BigButton}" HorizontalAlignment="Left" Command="{Binding InstallCommand}" Margin="0,0,0,12">
+      <Button Style="{StaticResource BigButton}" HorizontalAlignment="Left" Command="{Binding InstallCommand}" Margin="0,0,0,12" AutomationProperties.Name="{l:T Welcome_Install}">
         <StackPanel Orientation="Horizontal">
           <TextBlock Style="{StaticResource Glyph}" Text="&#xE896;" FontSize="24" Margin="0,0,14,0" />
           <TextBlock Text="{l:T Welcome_Install}" VerticalAlignment="Center" />

@@ -15,7 +15,7 @@ possible.
 *Magyarul:* a felhasználói kézikönyv: [USER_GUIDE.hu.md](USER_GUIDE.hu.md). Adatkezelés:
 [PRIVACY_POLICY.hu.md](PRIVACY_POLICY.hu.md), felelősség: [DISCLAIMER.hu.md](DISCLAIMER.hu.md).
 
-> **Status: version 0.1.0 is released** (2026-12-21). Everything described below has been tested on Windows 11 x64
+> **Status: version 0.1.1 is released** (2026-12-22). Everything described below has been tested on Windows 11 x64
 > with automated tests and by installing, updating and removing Notepad++ from GitHub; not yet on Windows 10 or ARM64.
 > See [CHANGELOG.md](CHANGELOG.md).
 
@@ -26,14 +26,14 @@ or newer, x64.
 
 | File | What it is |
 |---|---|
-| [`RepoShelf-Windows-0.1.0-x64.exe`](https://github.com/X1wer/reposhelf-windows/releases/download/v0.1.0/RepoShelf-Windows-0.1.0-x64.exe) | The program – one file, nothing else to install. Start it and press *Install RepoShelf on this computer*. |
+| [`RepoShelf-Windows-0.1.1-x64.exe`](https://github.com/X1wer/reposhelf-windows/releases/download/v0.1.1/RepoShelf-Windows-0.1.1-x64.exe) | The program – one file, nothing else to install. Start it and press *Install RepoShelf on this computer*. |
 | `SHA256SUMS`, `release.json`, `release.json.sig` | Checksums and the signed release manifest used by the self-update. |
 
 **First start:** RepoShelf Windows is not yet Authenticode-signed, so Windows may say "Windows protected your PC" when
 the downloaded file is started for the first time: click **More info**, then **Run anyway**. Step by step:
 [user guide](USER_GUIDE.md#1-installation) ([magyarul](USER_GUIDE.hu.md#1-telepítés)).
 
-**Verify (optional):** compare the file's SHA-256 with `SHA256SUMS` (`Get-FileHash RepoShelf-Windows-0.1.0-x64.exe`).
+**Verify (optional):** compare the file's SHA-256 with `SHA256SUMS` (`Get-FileHash RepoShelf-Windows-0.1.1-x64.exe`).
 `release.json` lists the same value and is signed with the release key `release-win-2026a`, whose public key is built
 into the app.
 

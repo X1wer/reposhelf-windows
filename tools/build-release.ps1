@@ -34,6 +34,8 @@ foreach ($rid in @('win-x64')) {
     $out = Join-Path $root "artifacts\publish\$rid"
     & dotnet publish src/RepoShelf.App/RepoShelf.App.csproj -c Release -r $rid -o $out --nologo
     if ($LASTEXITCODE -ne 0) { throw "publish $rid failed" }
+    & python -X utf8 -I tools/check_bundle.py (Join-Path $out 'RepoShelf.exe')
+    if ($LASTEXITCODE -ne 0) { throw 'check_bundle.py failed' }
     $name = "RepoShelf-Windows-$version-$arch.exe"
     Copy-Item (Join-Path $out 'RepoShelf.exe') (Join-Path $dist $name)
     $file = Get-Item (Join-Path $dist $name)

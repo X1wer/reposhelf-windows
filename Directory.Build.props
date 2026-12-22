@@ -3,7 +3,7 @@
 <Project>
   <PropertyGroup>
     <!-- The single source of the app version (the release script and the self-update read it from here). -->
-    <Version>0.1.0</Version>
+    <Version>0.1.1</Version>
     <Product>RepoShelf Windows</Product>
     <Company>RepoShelf contributors</Company>
     <Copyright>Copyright 2026 RepoShelf contributors. GPL-3.0-or-later.</Copyright>

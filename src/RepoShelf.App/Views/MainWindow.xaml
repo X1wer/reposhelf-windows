@@ -112,7 +112,7 @@
           <CheckBox Content="{Binding CheckBoxText}" IsChecked="{Binding IsChecked}" FontSize="17" Margin="0,0,0,16"
                     Visibility="{Binding HasCheckBox, Converter={StaticResource VisibleWhen}}" />
           <WrapPanel>
-            <Button x:Name="DialogYes" Command="{Binding YesCommand}" Margin="0,0,14,10" MinWidth="200">
+            <Button x:Name="DialogYes" Command="{Binding YesCommand}" Margin="0,0,14,10" MinWidth="200" AutomationProperties.Name="{Binding YesText}">
               <Button.Style>
                 <Style TargetType="Button" BasedOn="{StaticResource BigButton}">
                   <Style.Triggers>
@@ -124,7 +124,7 @@
               </Button.Style>
               <TextBlock Text="{Binding YesText}" TextWrapping="Wrap" />
             </Button>
-            <Button Style="{StaticResource SecondaryButton}" Command="{Binding NoCommand}" MinHeight="60" MinWidth="160" IsCancel="True">
+            <Button Style="{StaticResource SecondaryButton}" Command="{Binding NoCommand}" MinHeight="60" MinWidth="160" IsCancel="True" AutomationProperties.Name="{Binding NoText}">
               <TextBlock Text="{Binding NoText}" FontSize="19" />
             </Button>
           </WrapPanel>

@@ -1,10 +1,42 @@
 {
   "schemaVersion": 1,
   "platform": "windows",
-  "catalogSerial": 1,
-  "generatedAt": "2026-12-21T18:59:16Z",
-  "expiresAt": "2027-03-21T18:59:16Z",
+  "catalogSerial": 5,
+  "generatedAt": "2026-12-22T20:55:53Z",
+  "expiresAt": "2027-03-22T20:55:53Z",
   "apps": [
+    {
+      "id": "gepkalauz",
+      "name": "Gépkalauz",
+      "source": {
+        "provider": "github",
+        "repository": "X1wer/Gepkalauz",
+        "repositoryId": 1507685406
+      },
+      "summary": {
+        "en": "Shows what is inside the computer: processor, memory, graphics card, disks, in large letters.",
+        "hu": "Megmutatja, mi van a számítógépben: processzor, memória, videokártya, lemezek, nagy betűkkel."
+      },
+      "keywords": [
+        "system information",
+        "system info",
+        "hardware",
+        "specs",
+        "speccy",
+        "pc guide",
+        "rendszerinformáció",
+        "hardver",
+        "processzor",
+        "memória",
+        "videokártya",
+        "lemez"
+      ],
+      "category": "utilities",
+      "assetFilter": "^Gepkalauz-[0-9.]+-Windows-x64-portable\\.zip$",
+      "installType": "portable",
+      "executable": "Gepkalauz.exe",
+      "iconSha256": "e418a344f416777b20b9fbbe3cd8bbef616e2c33cc92bd46975ebc2a4390a45e"
+    },
     {
       "id": "notepad-plus-plus",
       "name": "Notepad++",
@@ -40,6 +72,104 @@
         }
       ],
       "iconSha256": "b962ec51ee4bf0d2ff27fd438f6d650bc60170f6c6d015db731fd3297d9b3c44"
+    },
+    {
+      "id": "obs-studio",
+      "name": "OBS Studio",
+      "source": {
+        "provider": "github",
+        "repository": "obsproject/obs-studio",
+        "repositoryId": 13233158
+      },
+      "summary": {
+        "en": "Record your screen, camera and sound to a video file, or stream them live on the internet.",
+        "hu": "Képernyő, kamera és hang felvétele videófájlba, vagy élő közvetítése az interneten."
+      },
+      "keywords": [
+        "screen recorder",
+        "screen recording",
+        "live streaming",
+        "webcam",
+        "obs",
+        "képernyőfelvevő",
+        "képernyőfelvétel",
+        "képernyővideó",
+        "élő közvetítés",
+        "kamera"
+      ],
+      "category": "multimedia",
+      "assetFilter": "^OBS-Studio-[0-9.]+-Windows-(?:x64|arm64)\\.zip$",
+      "installType": "portable",
+      "executable": "bin/64bit/obs64.exe",
+      "signers": [
+        {
+          "cn": "OBS Project, LLC",
+          "o": "OBS Project, LLC"
+        }
+      ],
+      "iconSha256": "b56657342921cefcb7aac7f9ac34def73974ade8bbd49e60c8e1230863fe307b"
+    },
+    {
+      "id": "pdf-ezermester",
+      "name": "PDF Ezermester",
+      "source": {
+        "provider": "github",
+        "repository": "X1wer/PDF-Ezermester-Windows",
+        "repositoryId": 1507471744
+      },
+      "summary": {
+        "en": "Offline PDF toolbox: images and Office files to PDF, merge, split, sign.",
+        "hu": "PDF-eszköztár internet nélkül: képből, Wordből, Excelből PDF, egyesítés, szétvágás, aláírás."
+      },
+      "keywords": [
+        "pdf",
+        "pdf editor",
+        "merge",
+        "split",
+        "signature",
+        "watermark",
+        "word",
+        "excel",
+        "powerpoint",
+        "egyesítés",
+        "szétvágás",
+        "aláírás",
+        "vízjel"
+      ],
+      "category": "utilities",
+      "assetFilter": "^PdfEzermester-[0-9.]+-Windows-x64-portable\\.zip$",
+      "installType": "portable",
+      "executable": "PdfEzermester.exe",
+      "iconSha256": "669a9ca89972190779be822eea489106027ee7388ae379bcb5ede5c5897fac8a"
+    },
+    {
+      "id": "videoeditor",
+      "name": "VideoEditor",
+      "source": {
+        "provider": "github",
+        "repository": "X1wer/VideoEditor",
+        "repositoryId": 1506715054
+      },
+      "summary": {
+        "en": "Cut and combine videos on several tracks, adjust the sound, then save the result as a new video file.",
+        "hu": "Videók vágása és összeállítása több sávon, hangerő-állítással; a kész videó új fájlba kerül."
+      },
+      "keywords": [
+        "video editor",
+        "video cutting",
+        "timeline",
+        "mp4",
+        "videóvágó",
+        "videószerkesztő",
+        "vágás",
+        "idővonal",
+        "film"
+      ],
+      "category": "multimedia",
+      "assetFilter": "^VideoEditor-[0-9.]+-Windows-x64-portable\\.zip$",
+      "installType": "portable",
+      "executable": "VideoEditor.exe",
+      "iconSha256": "d32ce7628f3df9e56c5494fa7203ec53b013c9edfce86995df26dc218d662125"
     },
     {
       "id": "ytdlp-studio",

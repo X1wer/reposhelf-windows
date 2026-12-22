@@ -49,6 +49,9 @@ jobs:
       - name: Single-file program
         run: dotnet publish src/RepoShelf.App/RepoShelf.App.csproj -c Release -r win-x64 -o artifacts/publish/win-x64
 
+      - name: No build folder path in the program
+        run: python -X utf8 -I tools/check_bundle.py artifacts/publish/win-x64/RepoShelf.exe
+
       - name: Upload program
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

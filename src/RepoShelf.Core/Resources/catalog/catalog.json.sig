@@ -4,7 +4,7 @@
     {
       "keyId": "catalog-win-2026a",
       "algorithm": "ecdsa-p256-sha256",
-      "value": "MEUCIGHmUNPtidrxRHc1nzKuEKdNWexHGTx71BxBmqXjUb2wAiEA83FE+9+LilKe7AiRxExG6TdwRVbs/ZBHH2pX5qNG+Mw="
+      "value": "MEUCIQCrZXTFQNewFT3bctyUfJGfYegmPG8VAaRn8qbCVgIjegIgXm9F0ZdraNI5EOiQvFhicUrNXZbJfT5zF2HAidRX6ww="
     }
   ]
 }

@@ -5,6 +5,10 @@
     <RootNamespace>RepoShelf.Core</RootNamespace>
     <AssemblyName>RepoShelf.Core</AssemblyName>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <!-- No debug data: it would put the build folder's path (with the Windows user name) into the program. -->
+    <DebugType>none</DebugType>
+  </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="RepoShelf.Core.Tests" />
   </ItemGroup>
